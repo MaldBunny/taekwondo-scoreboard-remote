@@ -1,6 +1,7 @@
 package com.scoreboard.remote
 
 import android.Manifest
+import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCharacteristic
@@ -18,7 +19,6 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import java.nio.charset.Charset
@@ -198,9 +198,9 @@ class MainActivity : Activity() {
     }
 
     private fun notifyScoreChange() {
-        val characteristic = gattServer?.getService(SERVICE_UUID)?.getCharacteristic(SCORE_CHAR_UUID)
+        val characteristic = gattServer?.getService(SERVICE_UUID)?.getCharacteristic(SCORE_CHAR_UUID) ?: return
         val value = getScoreBytes()
-        characteristic?.value = value
+        characteristic.value = value
         connectedDevices.forEach { device ->
             gattServer?.notifyCharacteristicChanged(device, characteristic, false)
         }
