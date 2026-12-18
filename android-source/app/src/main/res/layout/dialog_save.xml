@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/dialog_bg"
+    android:orientation="vertical"
+    android:padding="20dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView style="@style/Txt.Title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Save match" />
+        <TextView style="@style/Txt.Muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Scores stay on screen" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="12dp" android:background="@drawable/row_bg"
+        android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="14dp">
+        <TextView android:id="@+id/sumRed" style="@style/Txt" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:singleLine="true" android:ellipsize="end" android:drawableStart="@drawable/dot_red" android:drawablePadding="8dp" android:gravity="center_vertical" />
+        <TextView android:id="@+id/sumScore" style="@style/Txt" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:paddingStart="12dp" android:paddingEnd="12dp" android:textSize="24sp" android:textStyle="bold" />
+        <TextView android:id="@+id/sumBlue" style="@style/Txt" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:singleLine="true" android:ellipsize="end" android:drawableEnd="@drawable/dot_blue" android:drawablePadding="8dp" android:gravity="end|center_vertical" />
+    </LinearLayout>
+    <TextView android:id="@+id/sumInfo" style="@style/Txt.Muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center" />
+    <TextView style="@style/Txt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textSize="13sp" android:text="Name this save" />
+    <EditText android:id="@+id/nameInput" style="@style/Field" android:layout_width="match_parent" android:layout_marginTop="6dp"
+        android:maxLength="60" android:inputType="text" android:importantForAutofill="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="horizontal" android:gravity="end">
+        <TextView android:id="@+id/cancel" style="@style/Pill" android:layout_width="wrap_content" android:text="Cancel" />
+        <TextView android:id="@+id/ok" style="@style/Pill.White" android:layout_width="wrap_content" android:layout_marginStart="8dp" android:text="Save" />
+    </LinearLayout>
+</LinearLayout>

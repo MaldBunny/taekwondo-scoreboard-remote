@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/dialog_bg"
+    android:orientation="vertical"
+    android:padding="20dp">
+    <TextView style="@style/Txt.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Export matches" />
+    <LinearLayout android:id="@+id/selectAllRow" style="@style/Row" android:layout_width="match_parent" android:layout_marginTop="12dp" android:clickable="true" android:focusable="true">
+        <CheckBox android:id="@+id/selectAll" android:layout_width="wrap_content" android:layout_height="wrap_content" android:clickable="false" android:focusable="false" android:buttonTint="#3B8BEB" />
+        <TextView style="@style/Txt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:textStyle="bold" android:text="Select all" />
+    </LinearLayout>
+    <ScrollView android:id="@+id/exportScroll" android:layout_width="match_parent" android:layout_height="176dp" android:layout_marginTop="6dp" android:scrollbars="vertical">
+        <LinearLayout android:id="@+id/exportList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="horizontal" android:gravity="end">
+        <TextView android:id="@+id/cancel" style="@style/Pill" android:layout_width="wrap_content" android:text="Cancel" />
+        <TextView android:id="@+id/ok" style="@style/Pill.White" android:layout_width="wrap_content" android:layout_marginStart="8dp" android:text="Export" />
+    </LinearLayout>
+</LinearLayout>

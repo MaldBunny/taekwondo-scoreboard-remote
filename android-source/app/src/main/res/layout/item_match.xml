@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="58dp"
+    android:background="@drawable/list_row"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp">
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:id="@+id/name" style="@style/Txt" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:singleLine="true" android:ellipsize="end" />
+        <TextView android:id="@+id/date" style="@style/Txt.Muted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
+    </LinearLayout>
+    <TextView android:id="@+id/score" style="@style/Txt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="10dp" android:textSize="18sp" android:textStyle="bold" />
+</LinearLayout>

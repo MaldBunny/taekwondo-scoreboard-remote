@@ -24,23 +24,54 @@ jobs:
         with:
           gradle-version: '8.5'
 
-      - name: Build with Gradle
+      - name: Prepare the signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::The SIGNING_KEYSTORE_B64 secret is missing. Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build the signed APK
         working-directory: android-source
-        run: gradle assembleDebug --stacktrace
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: gradle assembleRelease --stacktrace
+
+      - name: Name the APK
+        run: |
+          VERSION="1.1.${GITHUB_RUN_NUMBER}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          cp android-source/app/build/outputs/apk/release/app-release.apk "ScoreRemote-v$VERSION.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TaekwondoRemote
-          path: android-source/app/build/outputs/apk/debug/*.apk
+          name: ScoreRemote-v${{ env.VERSION }}
+          path: ScoreRemote-v*.apk
+
+      - name: Publish a GitHub release (used by "Check for updates")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" "ScoreRemote-v$VERSION.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Score Remote $VERSION" \
+            --notes "Built from ${GITHUB_REF_NAME} (${GITHUB_SHA::7})."
 
       - name: Publish APK to the apk-latest branch
         run: |
-          mkdir /tmp/apk && cp android-source/app/build/outputs/apk/debug/app-debug.apk /tmp/apk/ScoreRemote.apk
+          mkdir /tmp/apk && cp "ScoreRemote-v$VERSION.apk" /tmp/apk/ScoreRemote.apk
           cd /tmp/apk
           git init -q -b apk-latest
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add ScoreRemote.apk
-          git commit -qm "APK from ${GITHUB_SHA::7}"
+          git commit -qm "APK v$VERSION from ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-latest

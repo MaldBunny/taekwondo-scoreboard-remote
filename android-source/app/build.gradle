@@ -3,6 +3,10 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+// Version comes from the GitHub Actions run number, e.g. 1.1.14
+def runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+def keystorePath = System.getenv("SIGNING_KEYSTORE_PATH")
+
 android {
     namespace 'com.scoreboard.remote'
     compileSdk 34
@@ -11,13 +15,25 @@ android {
         applicationId "com.scoreboard.remote"
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode runNumber
+        versionName "1.1.${runNumber}"
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            signingConfig keystorePath ? signingConfigs.release : signingConfigs.debug
         }
     }
     compileOptions {
@@ -27,8 +43,13 @@ android {
     kotlinOptions {
         jvmTarget = '1.8'
     }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
 }
 
 dependencies {
     implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
 }

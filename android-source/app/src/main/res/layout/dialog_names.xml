@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/dialog_bg"
+    android:orientation="vertical"
+    android:padding="20dp">
+    <TextView style="@style/Txt.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Player names" />
+    <TextView style="@style/Txt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+        android:textSize="13sp" android:drawableStart="@drawable/dot_red" android:drawablePadding="8dp" android:gravity="center_vertical" android:text="Red corner" />
+    <EditText android:id="@+id/redInput" style="@style/Field" android:layout_width="match_parent" android:layout_marginTop="6dp"
+        android:background="@drawable/field_bg_red" android:maxLength="30" android:hint="Red player" android:importantForAutofill="no" />
+    <TextView style="@style/Txt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+        android:textSize="13sp" android:drawableStart="@drawable/dot_blue" android:drawablePadding="8dp" android:gravity="center_vertical" android:text="Blue corner" />
+    <EditText android:id="@+id/blueInput" style="@style/Field" android:layout_width="match_parent" android:layout_marginTop="6dp"
+        android:background="@drawable/field_bg_blue" android:maxLength="30" android:hint="Blue player" android:importantForAutofill="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/swap" style="@style/Pill" android:layout_width="wrap_content" android:drawableStart="@drawable/ic_swap" android:text="Swap corners" />
+        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <TextView android:id="@+id/cancel" style="@style/Pill" android:layout_width="wrap_content" android:text="Cancel" />
+        <TextView android:id="@+id/ok" style="@style/Pill.White" android:layout_width="wrap_content" android:layout_marginStart="8dp" android:text="Done" />
+    </LinearLayout>
+</LinearLayout>
