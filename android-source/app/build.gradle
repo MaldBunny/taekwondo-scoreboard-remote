@@ -3,8 +3,9 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
-// Version comes from the GitHub Actions run number, e.g. 1.1.14
-def runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+// The build workflow works out the version: latest GitHub release + 1 (e.g. 1.1.8 -> 1.1.9).
+def appVersionName = System.getenv("APP_VERSION_NAME") ?: "1.1.0"
+def appVersionCode = (System.getenv("APP_VERSION_CODE") ?: "1").toInteger()
 def keystorePath = System.getenv("SIGNING_KEYSTORE_PATH")
 
 android {
@@ -15,8 +16,8 @@ android {
         applicationId "com.scoreboard.remote"
         minSdk 26
         targetSdk 34
-        versionCode runNumber
-        versionName "1.1.${runNumber}"
+        versionCode appVersionCode
+        versionName appVersionName
     }
 
     signingConfigs {

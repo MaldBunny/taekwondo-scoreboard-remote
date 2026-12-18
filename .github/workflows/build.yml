@@ -5,6 +5,11 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+# Never run two builds at once, so two builds can't take the same version number.
+concurrency:
+  group: build-apk
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,6 +28,22 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.5'
+
+      - name: Work out the next version (latest release + 1)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LATEST=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)
+          LATEST=${LATEST#v}
+          if ! echo "$LATEST" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then LATEST="1.1.0"; fi
+          IFS=. read -r MAJ MIN PATCH <<< "$LATEST"
+          PATCH=$((PATCH + 1))
+          VERSION="$MAJ.$MIN.$PATCH"
+          CODE=$((MAJ * 1000000 + MIN * 1000 + PATCH))
+          echo "Latest release: $LATEST -> building $VERSION (code $CODE)"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "APP_VERSION_NAME=$VERSION" >> "$GITHUB_ENV"
+          echo "APP_VERSION_CODE=$CODE" >> "$GITHUB_ENV"
 
       - name: Prepare the signing key
         env:
@@ -45,8 +66,6 @@ jobs:
 
       - name: Name the APK
         run: |
-          VERSION="1.1.${GITHUB_RUN_NUMBER}"
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           cp android-source/app/build/outputs/apk/release/app-release.apk "ScoreRemote-v$VERSION.apk"
 
       - name: Upload APK
@@ -56,9 +75,14 @@ jobs:
           path: ScoreRemote-v*.apk
 
       - name: Publish a GitHub release (used by "Check for updates")
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # A leftover tag with this number (from a deleted release) would point at old code, so remove it first.
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then
+            git push origin --delete "v$VERSION"
+          fi
           gh release create "v$VERSION" "ScoreRemote-v$VERSION.apk" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
@@ -66,6 +90,7 @@ jobs:
             --notes "Built from ${GITHUB_REF_NAME} (${GITHUB_SHA::7})."
 
       - name: Publish APK to the apk-latest branch
+        if: github.ref == 'refs/heads/main'
         run: |
           mkdir /tmp/apk && cp "ScoreRemote-v$VERSION.apk" /tmp/apk/ScoreRemote.apk
           cd /tmp/apk
