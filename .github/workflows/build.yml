@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -31,3 +33,14 @@ jobs:
         with:
           name: TaekwondoRemote
           path: android-source/app/build/outputs/apk/debug/*.apk
+
+      - name: Publish APK to the apk-latest branch
+        run: |
+          mkdir /tmp/apk && cp android-source/app/build/outputs/apk/debug/app-debug.apk /tmp/apk/ScoreRemote.apk
+          cd /tmp/apk
+          git init -q -b apk-latest
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add ScoreRemote.apk
+          git commit -qm "APK from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-latest
