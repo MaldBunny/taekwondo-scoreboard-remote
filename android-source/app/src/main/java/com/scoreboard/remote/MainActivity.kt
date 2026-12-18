@@ -5,6 +5,7 @@ import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothGattServer
 import android.bluetooth.BluetoothGattServerCallback
 import android.bluetooth.BluetoothGattService
@@ -41,6 +42,8 @@ class MainActivity : Activity() {
     companion object {
         val SERVICE_UUID: UUID = UUID.fromString("6e400001-b5a3-f393-e0a9-e50e24dcca9e")
         val SCORE_CHAR_UUID: UUID = UUID.fromString("6e400002-b5a3-f393-e0a9-e50e24dcca9e")
+        // Standard "Client Characteristic Configuration" descriptor — required for a client to subscribe to notifications
+        val CCCD_UUID: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
         private const val PERMISSION_REQUEST_CODE = 1001
     }
 
@@ -111,6 +114,12 @@ class MainActivity : Activity() {
             BluetoothGattCharacteristic.PROPERTY_READ or BluetoothGattCharacteristic.PROPERTY_NOTIFY,
             BluetoothGattCharacteristic.PERMISSION_READ
         )
+        val cccd = BluetoothGattDescriptor(
+            CCCD_UUID,
+            BluetoothGattDescriptor.PERMISSION_READ or BluetoothGattDescriptor.PERMISSION_WRITE
+        )
+        cccd.value = BluetoothGattDescriptor.DISABLE_NOTIFICATION_VALUE
+        characteristic.addDescriptor(cccd)
         service.addCharacteristic(characteristic)
 
         gattServer = bluetoothManager.openGattServer(this, gattServerCallback)
@@ -164,9 +173,53 @@ class MainActivity : Activity() {
             characteristic: BluetoothGattCharacteristic
         ) {
             if (characteristic.uuid == SCORE_CHAR_UUID) {
-                val value = getScoreBytes()
+                val full = getScoreBytes()
+                val value = if (offset < full.size) full.copyOfRange(offset, full.size) else ByteArray(0)
                 gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, value)
+            } else {
+                gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_FAILURE, offset, null)
             }
+        }
+
+        // The Windows app writes to the CCCD to subscribe. Without a reply, the subscribe fails and Windows drops the link.
+        override fun onDescriptorWriteRequest(
+            device: android.bluetooth.BluetoothDevice,
+            requestId: Int,
+            descriptor: BluetoothGattDescriptor,
+            preparedWrite: Boolean,
+            responseNeeded: Boolean,
+            offset: Int,
+            value: ByteArray?
+        ) {
+            if (descriptor.uuid == CCCD_UUID) {
+                val enabled = value != null && value.isNotEmpty() && (value[0].toInt() and 0x03) != 0
+                runOnUiThread {
+                    if (enabled) {
+                        connectedDevices.add(device)
+                        statusText.text = "Connected — scores are live"
+                    } else {
+                        connectedDevices.remove(device)
+                    }
+                }
+                if (responseNeeded) {
+                    gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, value)
+                }
+            } else if (responseNeeded) {
+                gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_FAILURE, offset, null)
+            }
+        }
+
+        override fun onDescriptorReadRequest(
+            device: android.bluetooth.BluetoothDevice,
+            requestId: Int,
+            offset: Int,
+            descriptor: BluetoothGattDescriptor
+        ) {
+            val value = if (descriptor.uuid == CCCD_UUID) {
+                if (connectedDevices.contains(device)) BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                else BluetoothGattDescriptor.DISABLE_NOTIFICATION_VALUE
+            } else null
+            gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, value)
         }
     }
 
